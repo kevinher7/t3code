@@ -222,7 +222,10 @@ const resolveOpenInOptions = (
   return [
     ...baseOptions
       .filter((option) => availableEditorSet.has(option.value))
-      .map((option) => ({ ...option, label: editorLabelForPlatform(option.value, platform, resolve) })),
+      .map((option) => ({
+        ...option,
+        label: editorLabelForPlatform(option.value, platform, resolve),
+      })),
     ...customOptions,
   ];
 };
