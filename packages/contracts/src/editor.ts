@@ -146,6 +146,7 @@ export const EDITORS = [
     jetbrainsProductCode: "WS",
   },
   { id: "file-manager", label: "File Manager", commands: null, launchStyle: "direct-path" },
+  { id: "devin", label: "Devin", commands: ["devin-desktop"], launchStyle: "goto" },
 ] as const satisfies ReadonlyArray<EditorDefinition>;
 
 export const BuiltinEditorId = Schema.Literals(EDITORS.map((e) => e.id));
@@ -197,7 +198,8 @@ export const FileManagerRevealKind = Schema.Literals(["finder", "file-explorer",
 export type FileManagerRevealKind = typeof FileManagerRevealKind.Type;
 
 export const LaunchEditorInput = Schema.Struct({
-  cwd: TrimmedNonEmptyString,
+  /** Untrimmed: file names may start or end with spaces. */
+  cwd: Schema.NonEmptyString,
   editor: EditorId,
   /** When present, cwd is an exact path; {} opens it without a position. Omit for diagnostic suffix parsing. */
   position: Schema.optional(
@@ -289,7 +291,8 @@ export const buildRemoteOpenUrl = (input: {
       ).join("")
     : plainDestination;
   // VS Code opens a bare vscode-remote path as a folder; a trailing position makes it open the file.
-  return `${scheme}://vscode-remote/ssh-remote+${encodeURIComponent(destination)}${encodedPath}${input.isFile ? ":1:1" : ""}`;
+  // Without windowId=_blank, a folder link replaces the user's last active window.
+  return `${scheme}://vscode-remote/ssh-remote+${encodeURIComponent(destination)}${encodedPath}${input.isFile ? ":1:1" : "?windowId=_blank"}`;
 };
 
 export const RemoteOpenTargetKind = Schema.Literals(["tailscale", "mdns"]);
@@ -359,6 +362,18 @@ export class ExternalLauncherRevealTargetMissingError extends Schema.TaggedError
   }
 }
 
+export class ExternalLauncherNoDesktopSessionError extends Schema.TaggedError<ExternalLauncherNoDesktopSessionError>()(
+  "ExternalLauncherNoDesktopSessionError",
+  {
+    editor: EditorId,
+    target: Schema.String,
+  },
+) {
+  override get message(): string {
+    return "File Explorer cannot open because the T3 Code server runs outside the Windows desktop session";
+  }
+}
+
 const ExternalLauncherSpawnFields = {
   command: Schema.String,
   args: Schema.Array(Schema.String),
@@ -396,6 +411,7 @@ export const ExternalLauncherError = Schema.Union([
   ExternalLauncherCommandNotFoundError,
   ExternalLauncherUnsupportedTargetError,
   ExternalLauncherRevealTargetMissingError,
+  ExternalLauncherNoDesktopSessionError,
   ExternalLauncherBrowserSpawnError,
   ExternalLauncherEditorSpawnError,
 ]);
