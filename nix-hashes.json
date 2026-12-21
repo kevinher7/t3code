@@ -1,10 +1,10 @@
 {
-  "version": "0.1.7-fork.1",
+  "version": "0.1.17-fork.0",
   "cli": {
-    "x86_64-linux": "sha256-ZvLKIczikXON+WkFOb7ttC4gZNgvhVL0xq224jLmyr0=",
-    "aarch64-darwin": "sha256-+vT1edvIhue9VO5SJD8ygCPG+kIDsHzmIw3y2vYpnLw="
+    "x86_64-linux": "sha256-IGB/a/S5HsfaMyOV5oGHKwQmE1+6MYXAhKSzFgi8/R8=",
+    "aarch64-darwin": "sha256-zXBctiI1fCb9suPDJ5xr+1XBV966Aqirr1uPYh0YhFM="
   },
   "desktop": {
-    "aarch64-darwin": "sha256-1+fE1jJwhAnX061M2hR/CmBS80c2hUuSOdfsoiBgEqY="
+    "aarch64-darwin": "sha256-z7EvkJNHTIL4GJml09QfEmxhbq1qLAGBp+u1vYS8+pw="
   }
 }
